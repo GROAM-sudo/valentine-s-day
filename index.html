@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pour toi 😁</title>
+    <!-- Chargement de Tailwind CSS pour un design moderne et rapide -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;700;900&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .cursive {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        /* Animation des cœurs flottants */
+        .heart-particle {
+            position: fixed;
+            bottom: -2rem;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.2;
+            animation: floatUp linear forwards;
+        }
+
+        @keyframes floatUp {
+            to {
+                transform: translateY(-110vh) rotate(360deg);
+            }
+        }
+
+        /* Transition entre les pages */
+        .page {
+            display: none;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .page.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-rose-50 text-gray-900">
+
+    <!-- Conteneur pour les cœurs flottants (géré par JS) -->
+    <div id="hearts-container"></div>
+
+    <!-- ÉTAPE 1 : Accueil -->
+    <section id="step-home" class="page active min-h-screen flex-col items-center justify-center text-center px-4">
+        <div class="relative mb-8">
+            <div class="text-red-500 text-7xl animate-bounce">❤️</div>
+        </div>
+        <h1 class="text-5xl font-black mb-4 tracking-tight">
+            Un message pour <span class="text-pink-600">Toi</span>
+        </h1>
+        <p class="text-lg text-gray-600 max-w-md mb-8 italic">
+            "Pour te declarer la flemme"
+        </p>
+        <button onclick="showStep('step-letter')" class="bg-pink-600 hover:bg-pink-700 text-white font-bold py-4 px-10 rounded-full shadow-lg transform transition hover:scale-105">
+            Ouvrir la Surprise 🎁
+        </button>
+    </section>
+
+    <!-- ÉTAPE 2 : La Lettre -->
+    <section id="step-letter" class="page min-h-screen flex-col items-center justify-center px-4">
+        <div class="bg-white p-8 md:p-12 rounded-2xl shadow-2xl max-w-2xl border-t-8 border-pink-500 relative">
+            <h2 class="text-4xl cursive text-pink-600 mb-6">Chère ...</h2>
+            <div class="space-y-4 text-gray-700 leading-relaxed text-lg">
+                <p>Ta gentillesse et ton sourire sont précieux. En cette Saint-Valentin, je voulais simplement te dire à quel point je t'apprecie.</p>
+                <p>J'aimerai tant continuer cette aventure avec toi.</p>
+            </div>
+            <div class="mt-10 flex justify-end">
+                <button onclick="showStep('step-proposal')" class="text-pink-600 font-bold hover:underline flex items-center gap-2">
+                    Continuer ✨
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ÉTAPE 3 : La Demande -->
+    <section id="step-proposal" class="page min-h-screen flex-col items-center justify-center text-center px-4 space-y-8">
+        <h2 class="text-4xl md:text-6xl font-black leading-tight">
+            Veux-tu être ma <br>
+            <span class="text-red-500 uppercase tracking-widest">Valentine ?</span>
+        </h2>
+        
+        <div class="flex flex-wrap justify-center gap-6 pt-8 relative w-full max-w-md">
+            <button onclick="showStep('step-success')" class="bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-12 rounded-2xl shadow-xl transform transition hover:scale-110 text-xl z-10">
+                OUI ! 😍
+            </button>
+            
+            <button id="no-button" onmouseover="moveButton()" onclick="moveButton()" class="bg-gray-200 text-gray-600 font-bold py-4 px-12 rounded-2xl text-xl shadow-inner transition-all duration-200">
+                Non 😢
+            </button>
+        </div>
+    </section>
+
+    <!-- ÉTAPE 4 : Succès -->
+    <section id="step-success" class="page min-h-screen flex-col items-center justify-center text-center px-4 space-y-6">
+        <div class="text-8xl mb-4 animate-bounce">🎉🌹</div>
+        <h1 class="text-5xl font-bold text-pink-600">C'est merveilleux !</h1>
+        <p class="text-xl text-gray-700 max-w-lg">
+            Si tu es la merci...!!
+        </p>
+        <div class="mt-8 p-6 bg-white rounded-xl shadow-lg border border-pink-100 flex items-center gap-4">
+            <div class="text-pink-500 text-3xl">📅</div>
+            <div class="text-left">
+                <p class="font-bold text-gray-800">Rendez-vous le 15 Février</p>
+                <p class="text-sm text-gray-500 italic">Une journée rien que pour nous.</p>
+            </div>
+        </div>
+        <button onclick="showStep('step-home')" class="mt-12 text-gray-400 hover:text-pink-500 text-sm transition-colors">
+            Recommencer
+        </button>
+    </section>
+
+    <footer class="fixed bottom-4 w-full text-center text-gray-400 text-xs tracking-widest uppercase opacity-60">
+        JJ
+    </footer>
+
+    <script>
+        /**
+         * Gestion de la navigation entre les étapes
+         */
+        function showStep(stepId) {
+            // Cacher toutes les pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            // Afficher la page cible
+            document.getElementById(stepId).classList.add('active');
+            
+            // Remettre le bouton Non à sa place si on revient en arrière
+            if(stepId !== 'step-proposal') {
+                const noBtn = document.getElementById('no-button');
+                noBtn.style.position = 'static';
+            }
+        }
+
+        /**
+         * Logique du bouton "Non" fuyant
+         */
+        function moveButton() {
+            const btn = document.getElementById('no-button');
+            const x = Math.random() * (window.innerWidth - btn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - btn.offsetHeight);
+            
+            btn.style.position = 'fixed';
+            btn.style.left = x + 'px';
+            btn.style.top = y + 'px';
+        }
+
+        /**
+         * Générateur de cœurs flottants
+         */
+        function createHeart() {
+            const container = document.getElementById('hearts-container');
+            const heart = document.createElement('div');
+            heart.innerHTML = '❤️';
+            heart.className = 'heart-particle';
+            
+            const size = Math.random() * (30 - 15) + 15;
+            const left = Math.random() * 100;
+            const duration = Math.random() * (10 - 5) + 5;
+            
+            heart.style.fontSize = size + 'px';
+            heart.style.left = left + '%';
+            heart.style.animationDuration = duration + 's';
+            
+            container.appendChild(heart);
+            
+            // Supprimer l'élément après l'animation
+            setTimeout(() => {
+                heart.remove();
+            }, duration * 1000);
+        }
+
+        // Créer un cœur toutes les 800ms
+        setInterval(createHeart, 800);
+    </script>
+</body>
+</html>
